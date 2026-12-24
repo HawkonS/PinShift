@@ -2,9 +2,7 @@ package tech.hawkon.pinshift.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,24 +14,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,8 +42,8 @@ import tech.hawkon.pinshift.system.DeviceDiagnostics
 
 /**
  * Shared fixed page header. It has no subtitle: the page name is on the left.
- * The simulation status pill is opt-in because it only belongs on the map
- * page, where starting/stopping happens.
+ * Main tabs opt in to the simulation status pill. The pill is a shortcut back
+ * to the permission page except while a simulation is running.
  */
 @Composable
 fun PinShiftTopBar(
@@ -55,6 +51,7 @@ fun PinShiftTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     showStatus: Boolean = false,
+    onOpenPermissions: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as? PinShiftApplication
@@ -65,7 +62,7 @@ fun PinShiftTopBar(
     }
     val running = runtimeState?.running == true
     val ready = rememberRuntimeReady()
-    var permissionDialogVisible by remember { mutableStateOf(false) }
+    val openPermissions = onOpenPermissions
 
     val statusText: String
     val statusContainer = when {
@@ -128,8 +125,11 @@ fun PinShiftTopBar(
                         .clip(RoundedCornerShape(50))
                         .background(statusContainer)
                         .then(
-                            if (!running && !ready) {
-                                Modifier.clickable { permissionDialogVisible = true }
+                            if (!running && openPermissions != null) {
+                                Modifier.clickable(
+                                    role = Role.Button,
+                                    onClick = openPermissions,
+                                )
                             } else {
                                 Modifier
                             },
@@ -144,36 +144,6 @@ fun PinShiftTopBar(
                 }
             }
         }
-    }
-
-    if (permissionDialogVisible) {
-        AlertDialog(
-            onDismissRequest = { permissionDialogVisible = false },
-            title = { Text("启用模拟位置") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("位置模拟还需要以下准备：")
-                    Text("1. 授予精确位置权限。")
-                    Text("2. 在开发者选项中将「移点」设为模拟位置信息应用。")
-                    Text("悬浮窗权限仅在需要显示悬浮摇杆时使用。")
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    permissionDialogVisible = false
-                    DeviceDiagnostics.openDeveloperOptions(context)
-                }) { Text("开发者选项") }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { permissionDialogVisible = false }) { Text("关闭") }
-                    TextButton(onClick = {
-                        permissionDialogVisible = false
-                        DeviceDiagnostics.openAppSettings(context)
-                    }) { Text("应用权限") }
-                }
-            },
-        )
     }
 }
 

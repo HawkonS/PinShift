@@ -135,6 +135,7 @@ fun MapHomeScreen(
     onSearchRequestHandled: () -> Unit,
     onOpenMapSettings: () -> Unit,
     onOpenLegal: () -> Unit,
+    onOpenPermissions: () -> Unit,
 ) {
     val context = LocalContext.current
     val settings by app.store.settings.collectAsStateWithLifecycle()
@@ -407,7 +408,11 @@ fun MapHomeScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .imePadding(),
         ) {
-            PinShiftTopBar(title = "移点 PinShift", showStatus = true)
+            PinShiftTopBar(
+                title = "移点 PinShift",
+                showStatus = true,
+                onOpenPermissions = onOpenPermissions,
+            )
 
             MapModeSwitcher(
                 selectedProviderId = settings.mapProviderId,

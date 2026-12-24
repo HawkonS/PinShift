@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -70,18 +73,22 @@ import tech.hawkon.pinshift.util.AppLinks
 import tech.hawkon.pinshift.util.openUrl
 
 @Composable
-fun OnboardingScreen(app: PinShiftApplication) {
+fun OnboardingScreen(
+    app: PinShiftApplication,
+    onBack: (() -> Unit)? = null,
+    onFinished: () -> Unit = {},
+) {
     val settings by app.store.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var agreed by rememberSaveable { mutableStateOf(settings.consentAccepted) }
     var showMapSetup by rememberSaveable { mutableStateOf(false) }
     var legalOpen by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(enabled = legalOpen || showMapSetup) {
-        if (legalOpen) {
-            legalOpen = false
-        } else {
-            showMapSetup = false
+    BackHandler(enabled = legalOpen || showMapSetup || onBack != null) {
+        when {
+            legalOpen -> legalOpen = false
+            showMapSetup -> showMapSetup = false
+            else -> onBack?.invoke()
         }
     }
 
@@ -123,6 +130,7 @@ fun OnboardingScreen(app: PinShiftApplication) {
                 mapProviderId = settings.mapProviderId,
                 baiduAk = settings.baiduAk,
                 onOpenMap = { showMapSetup = true },
+                onBack = onBack,
                 onFinish = {
                     if (!agreed) return@SetupStep
                     val updated = app.store.updateSettings {
@@ -144,6 +152,7 @@ fun OnboardingScreen(app: PinShiftApplication) {
                     ) {
                         BaiduMapRuntime.initializeIfPossible(context.applicationContext, updated)
                     }
+                    onFinished()
                 },
             )
         }
@@ -158,6 +167,7 @@ private fun SetupStep(
     mapProviderId: String,
     baiduAk: String,
     onOpenMap: () -> Unit,
+    onBack: (() -> Unit)?,
     onFinish: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -177,8 +187,11 @@ private fun SetupStep(
     val hasLocation = remember(refreshTick) { DeviceDiagnostics.hasFineLocation(context) }
     val hasMock = remember(refreshTick) { DeviceDiagnostics.isMockLocationAllowed(context) }
     val hasOverlay = remember(refreshTick) { DeviceDiagnostics.canDrawOverlays(context) }
+    val notificationsEnabled = remember(refreshTick) {
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
     // Location + mock-app authorisation are what a simulation actually needs.
-    // The overlay is optional and can be granted later from the map page.
+    // Overlay and notifications are optional and can be granted later.
     val requiredReady = hasLocation && hasMock
 
     val locationLauncher = rememberLauncherForActivityResult(
@@ -216,6 +229,21 @@ private fun SetupStep(
             .navigationBarsPadding()
             .imePadding(),
     ) {
+        if (onBack != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = "返回",
+                    )
+                }
+            }
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
@@ -287,6 +315,14 @@ private fun SetupStep(
                         stateText = if (hasOverlay) "已开启" else "未开启",
                         ready = hasOverlay,
                         onClick = { DeviceDiagnostics.openOverlaySettings(context) },
+                    )
+                    PermissionDivider()
+                    PermissionRow(
+                        title = "通知权限",
+                        detail = "用于显示运行通知和快捷停止按钮",
+                        stateText = if (notificationsEnabled) "已开启" else "未开启",
+                        ready = notificationsEnabled,
+                        onClick = { DeviceDiagnostics.openNotificationSettings(context) },
                     )
                     PermissionDivider()
                     PermissionRow(

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shuffle
@@ -45,9 +44,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,10 +60,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import tech.hawkon.pinshift.BuildConfig
@@ -81,7 +73,6 @@ import tech.hawkon.pinshift.map.BaiduMapRuntime
 import tech.hawkon.pinshift.map.MapAvailability
 import tech.hawkon.pinshift.map.MapPlugin
 import tech.hawkon.pinshift.map.MapRegistry
-import tech.hawkon.pinshift.system.DeviceDiagnostics
 import tech.hawkon.pinshift.ui.components.MessageDialog
 import tech.hawkon.pinshift.ui.components.PinShiftTopBar
 import tech.hawkon.pinshift.updates.UpdateHost
@@ -101,23 +92,10 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenSpeedSettings: () -> Unit,
+    onOpenPermissions: () -> Unit,
 ) {
-    val context = LocalContext.current
     val settings by app.store.settings.collectAsStateWithLifecycle()
     val updateViewModel: UpdateViewModel = viewModel()
-    val lifecycleOwner = LocalLifecycleOwner.current
-    var resumeTick by remember { mutableIntStateOf(0) }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-    val notificationsEnabled = remember(resumeTick) {
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
-    }
 
     var activeDialog by remember { mutableStateOf<SettingsDialog?>(null) }
 
@@ -126,7 +104,11 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        PinShiftTopBar(title = "设置")
+        PinShiftTopBar(
+            title = "设置",
+            showStatus = true,
+            onOpenPermissions = onOpenPermissions,
+        )
 
         Column(
             modifier = Modifier
@@ -168,12 +150,6 @@ fun SettingsScreen(
                     value = themeLabel(settings.theme),
                     icon = Icons.Outlined.Palette,
                     onClick = { activeDialog = SettingsDialog.DISPLAY },
-                )
-                SettingsEntry(
-                    title = "通知设置",
-                    value = if (notificationsEnabled) "已开启" else "未开启",
-                    icon = Icons.Outlined.Notifications,
-                    onClick = { DeviceDiagnostics.openNotificationSettings(context) },
                 )
             }
 

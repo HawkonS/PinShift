@@ -83,6 +83,7 @@ fun PinShiftRoot(app: PinShiftApplication) {
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var documentReturn by rememberSaveable { mutableStateOf<String?>(null) }
     var searchRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    var showSetup by rememberSaveable { mutableStateOf(false) }
     val stateHolder = rememberSaveableStateHolder()
 
     BackHandler(enabled = detail != null) {
@@ -95,6 +96,14 @@ fun PinShiftRoot(app: PinShiftApplication) {
     }
     if (detail == "usage") {
         UsageGuideScreen(onBack = { detail = documentReturn })
+        return
+    }
+    if (showSetup) {
+        OnboardingScreen(
+            app = app,
+            onBack = { showSetup = false },
+            onFinished = { showSetup = false },
+        )
         return
     }
 
@@ -154,6 +163,7 @@ fun PinShiftRoot(app: PinShiftApplication) {
                             documentReturn = null
                             detail = "legal"
                         },
+                        onOpenPermissions = { showSetup = true },
                     )
                     MainTab.HISTORY -> HistoryScreen(
                         app = app,
@@ -170,12 +180,14 @@ fun PinShiftRoot(app: PinShiftApplication) {
                             searchRequest = keyword
                             tabName = MainTab.MAP.name
                         },
+                        onOpenPermissions = { showSetup = true },
                     )
                     MainTab.SETTINGS -> SettingsScreen(
                         app = app,
                         onOpenAbout = { detail = "about" },
                         onOpenDiagnostics = { detail = "diagnostics" },
                         onOpenSpeedSettings = { detail = "speed_presets" },
+                        onOpenPermissions = { showSetup = true },
                     )
                 }
             }

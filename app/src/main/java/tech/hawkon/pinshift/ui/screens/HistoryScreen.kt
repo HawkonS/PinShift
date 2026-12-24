@@ -85,6 +85,7 @@ fun HistoryScreen(
     app: PinShiftApplication,
     onChoosePlace: (Place) -> Unit,
     onSearchKeyword: (String) -> Unit,
+    onOpenPermissions: () -> Unit,
 ) {
     val settings by app.store.settings.collectAsStateWithLifecycle()
     val history by app.store.history.collectAsStateWithLifecycle()
@@ -141,7 +142,11 @@ fun HistoryScreen(
             .imePadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            PinShiftTopBar(title = "历史记录")
+            PinShiftTopBar(
+                title = "历史记录",
+                showStatus = true,
+                onOpenPermissions = onOpenPermissions,
+            )
 
             HistoryTabSwitcher(
                 selectedTab = selectedTab,
