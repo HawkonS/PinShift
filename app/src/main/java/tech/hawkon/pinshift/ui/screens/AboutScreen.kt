@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tech.hawkon.pinshift.R
+import tech.hawkon.pinshift.ui.components.AppFooterNote
 import tech.hawkon.pinshift.ui.components.PinShiftTopBar
 import tech.hawkon.pinshift.util.AppLinks
 import tech.hawkon.pinshift.util.openUrl
@@ -166,15 +167,8 @@ fun AboutScreen(
             }
         }
 
-        Text(
+        AppFooterNote(
             text = "Copyright © 2025-2026 HawkonS and contributors",
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 18.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(top = 10.dp, bottom = 4.dp),
         )
     }
 }

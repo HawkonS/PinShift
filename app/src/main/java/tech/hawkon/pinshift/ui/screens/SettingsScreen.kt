@@ -58,7 +58,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,6 +72,7 @@ import tech.hawkon.pinshift.map.BaiduMapRuntime
 import tech.hawkon.pinshift.map.MapAvailability
 import tech.hawkon.pinshift.map.MapPlugin
 import tech.hawkon.pinshift.map.MapRegistry
+import tech.hawkon.pinshift.ui.components.AppFooterNote
 import tech.hawkon.pinshift.ui.components.MessageDialog
 import tech.hawkon.pinshift.ui.components.PinShiftTopBar
 import tech.hawkon.pinshift.updates.UpdateHost
@@ -171,14 +171,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
         }
 
-        Text(
+        AppFooterNote(
             text = "仅供学习、研究与测试 · 请遵守法律法规及平台规则",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
         )
     }
 

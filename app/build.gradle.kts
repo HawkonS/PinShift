@@ -22,8 +22,8 @@ android {
         applicationId = "tech.hawkon.pinshift"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2000000
-        versionName = "2.0.0"
+        versionCode = 2001000
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

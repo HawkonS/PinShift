@@ -29,7 +29,7 @@ PinShift is a native Android mock-location tool for development, testing, learni
 - Pick locations on Baidu Maps, search places, reverse geocode, or enter BD09 / WGS-84 coordinates; switch between Baidu Maps and offline coordinate mode.
 - Publish mock fixes through the GPS, NETWORK and (on Android 12+) FUSED test providers, with a foreground service and a stop action in the notification.
 - Use a floating joystick with speed presets and direction lock, with a 3-2-1 countdown before starting.
-- Keep place and search history on-device, with favourites, retention limits, per-item deletion and optional random offset.
+- Keep place history for locations actually simulated and search history for searched keywords, on-device, with favourites, retention limits, per-item deletion and optional random offset.
 - Inspect location permissions and providers, read the in-app usage guide, and adjust speed, altitude, offset, theme and overlay opacity.
 - Check for the latest stable GitHub release from Settings, read its notes, download and verify the APK, then open the system installer.
 

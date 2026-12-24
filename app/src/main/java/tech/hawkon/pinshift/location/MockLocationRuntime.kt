@@ -148,6 +148,7 @@ class MockLocationRuntime(
             if (failures.isNotEmpty()) lastCleanupErrorMessage = message
             return
         }
+        store.selection.value?.let { store.recordSimulatedPlace(it) }
         startLoop()
     }
 
@@ -155,6 +156,7 @@ class MockLocationRuntime(
         if (!_state.value.running || !point.isValid) return
         val cleanName = placeName.trim().ifEmpty { "未命名位置" }
         _state.update { it.copy(point = point, placeName = cleanName) }
+        store.selection.value?.let { store.recordSimulatedPlace(it) }
     }
 
     fun setActivePreset(presetId: String) {

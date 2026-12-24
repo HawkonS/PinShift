@@ -62,6 +62,27 @@ class HistoryPolicyTest {
     }
 
     @Test
+    fun `recording a simulated place adds it with the simulation timestamp`() {
+        val selected = place("selected", ageDays = 3)
+        val updated = HistoryPolicy.recordSimulatedPlace(HistoryData(), selected, now)
+
+        assertEquals(listOf("selected"), updated.places.map { it.id })
+        assertEquals(now, updated.places.single().createdAtEpochMs)
+    }
+
+    @Test
+    fun `recording an existing history place keeps its saved snapshot`() {
+        val saved = place("saved", ageDays = 2, favorite = true)
+        val data = HistoryData(places = listOf(saved))
+        val offsetSelection = saved.copy(
+            point = GeoPoint(saved.point.latitude + 0.001, saved.point.longitude + 0.001),
+            favorite = false,
+        )
+
+        assertEquals(data, HistoryPolicy.recordSimulatedPlace(data, offsetSelection, now))
+    }
+
+    @Test
     fun `favorites are pinned above newer ordinary records`() {
         val data = HistoryData(
             places = listOf(

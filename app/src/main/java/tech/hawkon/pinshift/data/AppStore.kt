@@ -70,24 +70,11 @@ class AppStore(context: Context) {
     }
 
     /**
-     * Saves a chosen place, makes it the current selection, and records a
-     * search-history entry if [searchKeyword] is supplied.
+     * Makes [place] the current selection. Choosing a point does not add it
+     * to location history; that happens only when a simulation starts or
+     * moves to it.
      */
-    fun choosePlace(place: Place, searchKeyword: String? = null) {
-        val now = System.currentTimeMillis()
-        var updated = HistoryPolicy.upsertPlace(_history.value, place)
-        if (!searchKeyword.isNullOrBlank()) {
-            updated = HistoryPolicy.addSearch(updated, searchKeyword, now)
-        }
-        val normalized = HistoryPolicy.normalize(
-            updated,
-            now,
-            _settings.value.historyRetentionDays,
-        )
-        if (normalized != _history.value) {
-            _history.value = normalized
-            persistHistory()
-        }
+    fun choosePlace(place: Place) {
         _selection.value = place
         persistSelection()
     }
@@ -147,6 +134,28 @@ class AppStore(context: Context) {
     fun setSelection(place: Place) {
         _selection.value = place
         persistSelection()
+    }
+
+    /**
+     * Records [place] after a simulation actually starts or moves to it.
+     * Existing entries are not overwritten, so a transient random-offset
+     * target never replaces the saved history coordinate.
+     */
+    fun recordSimulatedPlace(place: Place) {
+        val now = System.currentTimeMillis()
+        val updated = HistoryPolicy.normalize(
+            HistoryPolicy.recordSimulatedPlace(
+                _history.value,
+                place,
+                now,
+            ),
+            now,
+            _settings.value.historyRetentionDays,
+        )
+        if (updated != _history.value) {
+            _history.value = updated
+            persistHistory()
+        }
     }
 
     /** Re-applies the current retention policy immediately after it is changed. */

@@ -207,7 +207,7 @@ fun HistoryScreen(
                 }
                 val emptyBody = when {
                     query.isNotEmpty() -> "换个关键词试试。"
-                    showingPlaces -> "输入坐标、点击地图或选择地点后，会保存在这里。"
+                    showingPlaces -> "开始模拟后，模拟过的位置会保存在这里。"
                     else -> "搜索地点后，关键词会保存在这里。"
                 }
                 val emptyIcon = when {

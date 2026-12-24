@@ -43,6 +43,25 @@ object HistoryPolicy {
         )
     }
 
+    /**
+     * Adds [place] after it has actually been simulated, timestamped with the
+     * simulation time. An existing entry keeps its stored snapshot, so a
+     * transient random-offset selection cannot overwrite the saved point.
+     */
+    fun recordSimulatedPlace(
+        data: HistoryData,
+        place: Place,
+        nowEpochMs: Long,
+        maxPlaces: Int = MAX_PLACES,
+    ): HistoryData {
+        if (data.places.any { it.id == place.id }) return data
+        return upsertPlace(
+            data,
+            place.copy(createdAtEpochMs = nowEpochMs),
+            maxPlaces,
+        )
+    }
+
     fun addSearch(
         data: HistoryData,
         keyword: String,
