@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108" role="img" aria-label="移点 PinShift">
+  <rect x="8" y="8" width="92" height="92" rx="22" fill="#1F8DD6"/>
+  <g transform="translate(9.72 9.72) scale(0.82)">
+    <circle cx="54" cy="44.5" r="13.5" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+    <path d="M40.5,44.5 L40.5,77" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="54" cy="44.5" r="3.3" fill="#A9DDF9"/>
+  </g>
+</svg>

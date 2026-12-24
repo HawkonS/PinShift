@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">移点</string>
+    <string name="notification_channel_name">位置模拟</string>
+    <string name="notification_channel_description">在模拟位置运行时显示</string>
+    <string name="notification_title">移点正在模拟位置</string>
+    <string name="notification_text">%1$s · %2$.5f, %3$.5f</string>
+    <string name="notification_unnamed">未命名位置</string>
+    <string name="notification_preparing">正在准备位置服务…</string>
+    <string name="notification_stop">停止</string>
+    <string name="map_provider_baidu">百度地图</string>
+    <string name="map_provider_baidu_summary">在线地图、地点搜索与地址解析，需自行申请 AK</string>
+    <string name="map_provider_coordinates">坐标模式</string>
+    <string name="map_provider_coordinates_summary">无需 AK 或网络，支持坐标输入、历史位置与手动移动</string>
+</resources>

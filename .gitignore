@@ -1,0 +1,28 @@
+### Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+### Signing and secrets
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+### Runtime output
+.DS_Store
+*.apk
+*.aab
+*.idsig
+captures/
+*.log
+.runtime/
+dist/
+
+### Local tooling
+.kotlin/
+.tools/
