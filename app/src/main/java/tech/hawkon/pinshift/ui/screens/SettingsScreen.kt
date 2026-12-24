@@ -141,13 +141,13 @@ fun SettingsScreen(
             SettingsGroup(title = "通用") {
                 SettingsEntry(
                     title = "诊断",
-                    value = "查看",
+                    value = "",
                     icon = Icons.Outlined.MonitorHeart,
                     onClick = onOpenDiagnostics,
                 )
                 SettingsEntry(
                     title = "外观",
-                    value = themeLabel(settings.theme),
+                    value = "",
                     icon = Icons.Outlined.Palette,
                     onClick = { activeDialog = SettingsDialog.DISPLAY },
                 )
@@ -161,8 +161,8 @@ fun SettingsScreen(
                     onClick = { updateViewModel.open() },
                 )
                 SettingsEntry(
-                    title = "关于移点",
-                    value = "",
+                    title = "关于我们",
+                    value = "移点 PinShift",
                     icon = Icons.Outlined.Info,
                     onClick = onOpenAbout,
                 )
