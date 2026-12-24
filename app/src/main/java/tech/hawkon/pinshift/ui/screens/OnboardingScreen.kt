@@ -1,6 +1,9 @@
 package tech.hawkon.pinshift.ui.screens
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -273,7 +276,7 @@ private fun SetupStep(
                 )
                 Text(
                     text = if (requiredReady && agreed) {
-                        "必要权限已就绪，打开移点即可开始使用"
+                        "必要权限已就绪，进入工作台即可开始使用"
                     } else {
                         "完成必要设置并勾选同意协议后即可开始使用"
                     },
@@ -303,7 +306,7 @@ private fun SetupStep(
                     PermissionDivider()
                     PermissionRow(
                         title = "模拟位置信息应用",
-                        detail = "用于向其他应用提供模拟位置，需要系统授权",
+                        detail = "用于向其他应用提供模拟位置",
                         stateText = if (hasMock) "已设置" else "未设置",
                         ready = hasMock,
                         onClick = { DeviceDiagnostics.openDeveloperOptions(context) },
@@ -311,7 +314,7 @@ private fun SetupStep(
                     PermissionDivider()
                     PermissionRow(
                         title = "悬浮窗",
-                        detail = "可选：用于在其他应用上层显示悬浮摇杆",
+                        detail = "用于在其他应用上层显示悬浮摇杆",
                         stateText = if (hasOverlay) "已开启" else "未开启",
                         ready = hasOverlay,
                         onClick = { DeviceDiagnostics.openOverlaySettings(context) },
@@ -347,26 +350,47 @@ private fun SetupStep(
             }
         }
         Surface(color = MaterialTheme.colorScheme.background) {
-            Button(
-                onClick = { if (requiredReady) onFinish() else quickSetup() },
-                enabled = agreed,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
-                    .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(18.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    when {
-                        !agreed -> "同意并继续"
-                        requiredReady -> "打开移点"
-                        !hasLocation -> "开启定位权限"
-                        else -> "设置模拟位置"
-                    },
-                )
+                OutlinedButton(
+                    onClick = { context.findActivity()?.finishAndRemoveTask() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Text("退出")
+                }
+                Button(
+                    onClick = { if (requiredReady) onFinish() else quickSetup() },
+                    enabled = agreed,
+                    modifier = Modifier
+                        .weight(2f)
+                        .heightIn(min = 54.dp),
+                    shape = RoundedCornerShape(18.dp),
+                ) {
+                    Text(
+                        when {
+                            !agreed -> "同意并继续"
+                            requiredReady -> "进入工作台"
+                            !hasLocation -> "开启定位权限"
+                            else -> "设置模拟位置"
+                        },
+                    )
+                }
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
